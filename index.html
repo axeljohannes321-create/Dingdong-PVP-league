@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>D2 Seasonal PVP</title>
+    <style>
+        body {
+    margin: 0;
+    text-align: center;
+    font-family: 'Palatino', serif;
+    color: #c7b377;
+
+    background:
+        radial-gradient(ellipse at top, rgba(120, 15, 15, 0.35), transparent 55%),
+        radial-gradient(ellipse at bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 1) 70%),
+        #050505;
+
+    text-shadow: 0 1px 0 rgba(0,0,0,0.85);
+}
+
+        
+        button { 
+            background: #1a1a1a; border: 1px solid #d3b06e; color: #d3b06e; 
+            padding: 8px 15px; cursor: pointer; font-family: serif; text-transform: uppercase;
+        }
+        button:hover { background: #d3b06e; color: #000; }
+
+        .page { display: none; padding: 20px; max-width: 900px; margin: auto; }
+        .active { display: block; }
+
+        .d2-table { width: 100%; border-collapse: collapse; background: rgba(20,20,20,0.9); border: 1px solid #444; }
+        .d2-table th { background: #222; padding: 15px; color: #fff; border-bottom: 2px solid #d3b06e; }
+        .d2-table td { padding: 12px; border-bottom: 1px solid #222; }
+
+        .profile-header { border: 2px solid #444; padding: 20px; background: #111; margin-bottom: 20px; }
+        .pd2-link { display: inline-block; margin-top: 15px; color: #5dade2; font-weight: bold; text-decoration: none; border: 1px solid #5dade2; padding: 10px; }
+        .pd2-link:hover { background: #5dade2; color: #000; }
+        
+        .history-log { text-align: left; background: #0a0a0a; padding: 15px; border-left: 3px solid #af1111; }
+        .mini-portrait {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #d3b06e;
+            vertical-align: middle;
+            margin-right: 10px;
+            image-rendering: pixelated;
+        }
+        .timeline-event { background: #111; border-left: 4px solid #d3b06e; padding: 15px; margin-bottom: 15px; text-align: left; }
+        .hero-link {
+    color: #d3b06e;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.hero-link:hover {
+    color: #ffffff;
+}
+
+.stone-frame {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 30px 25px 40px;
+
+    background: linear-gradient(to bottom, #1a1a1a, #0d0d0d);
+    border: 1px solid rgba(211,176,110,0.5);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        inset 0 -3px 0 rgba(0,0,0,0.6),
+        0 15px 40px rgba(0,0,0,0.6);
+
+    border-radius: 8px;
+}
+
+header {
+    position: relative;
+    height: 260px;
+    border-bottom: 2px solid #6b5a2a;
+
+    background-image: url('d2logo.png');
+    background-repeat: no-repeat;
+    background-position: center top;
+    background-size: 50%;
+    padding-top: 100px;
+}
+header .site-title {
+  position: absolute;
+  top: 275px;        /* move down */
+  left: 50%;
+  transform: translateX(-50%);
+
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: #d6c07a;
+  text-shadow: 0 0 8px rgba(0,0,0,0.8);
+}
+
+
+    </style>
+</head>
+<body>
+    <div class="stone-frame">
+
+
+<header>
+     <div class="logo-area"></div>
+     <div class="site-title">SEASONAL PVP LEAGUE</div>
+</header>
+<nav id="main-nav">
+    <button onclick="showPage('league')">Current Ladder</button>
+    <button onclick="showPage('timeline')">Timeline</button>
+    <button onclick="showPage('hall-of-fame')">Hall of Fame</button>
+    <button onclick="checkAdminPassword()" style="border-color: #af1111;">Report a Match</button>
+    <button onclick="showPage('register')">Register Hero</button>
+</nav>
+
+<div id="league" class="page active">
+    <h2>Season 1 Standings</h2>
+    <table class="d2-table">
+        <tr><th></th><th>Rank</th><th>Hero Name</th><th>Class</th><th>W/L</th></tr>
+    </table>
+</div>
+
+<div id="report-match" class="page">
+    <h2>Log a Duel Result</h2>
+    <form id="matchForm" style="display: flex; flex-direction: column; gap: 15px; max-width: 400px; margin: auto;">
+        <label>Winner:</label>
+        <input type="text" name="winner" required style="padding: 10px; background: #222; color: #fff; border: 1px solid #444;">
+        <label>Loser:</label>
+        <input type="text" name="loser" required style="padding: 10px; background: #222; color: #fff; border: 1px solid #444;">
+        <button type="submit" style="background: #43a047; color: white; padding: 15px; font-weight: bold;">SUBMIT RESULT</button>
+    </form>
+    <br><button onclick="showPage('league')">Cancel</button>
+</div>
+
+<div id="timeline" class="page">
+    <h2>Event Timeline</h2>
+    <button onclick="addEventPrompt()" style="background: #43a047; margin-bottom: 20px;">+ Post New Event</button>
+    <div id="timeline-list">Loading events...</div>
+</div>
+
+<div id="hall-of-fame" class="page">
+    <h2>Legends of Sanctuary</h2>
+    <p>Honored winners will appear here soon.</p>
+</div>
+
+<div id="register" class="page">
+    <h2>Enter the League</h2>
+    <form id="heroForm" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px; margin: auto;">
+        <input type="text" name="HeroName" placeholder="Hero Name" required>
+        <select name="Class">
+            <option value="Amazon">Amazon</option>
+            <option value="Assassin">Assassin</option>
+            <option value="Necromancer">Necromancer</option>
+            <option value="Barbarian">Barbarian</option>
+            <option value="Paladin">Paladin</option>
+            <option value="Sorceress">Sorceress</option>
+            <option value="Druid">Druid</option>
+        </select>
+        <input type="url" name="PD2Link" placeholder="PD2 Armory Link">
+        <button type="submit" style="background: #d3b06e; color: #000;">REGISTER CHARACTER</button>
+    </form>
+</div>
+
+<div id="profile" class="page">
+    <button onclick="showPage('league')" style="margin-bottom: 20px;">← Back to Ladder</button>
+    <div class="profile-header" style="display: flex; align-items: center; justify-content: center; gap: 40px;">
+        <img id="class-portrait" src="" style="width: 150px; border: 1px solid #d3b06e;">
+        <div style="text-align: left;">
+            <h2 id="prof-name">Hero Name</h2>
+            <p id="prof-class" style="font-style: italic; color: #888;">Class</p>
+            <h3 id="prof-record">Record: 0-0</h3>
+            <a href="#" target="_blank" class="pd2-link">VIEW PD2 ARMORY PROFILE ↗</a>
+        </div>
+    </div>
+    <div class="history-log"></div>
+</div>
+
+<script>
+    // 1. PASTE YOUR GOOGLE WEB APP URL HERE
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwQzdA0swZ6IiHCJqYwXA2PcxfvliZVxwI6G5ISpxukZLwilMwNV9e2ukYjZsxllI4/exec'; 
+
+    let ALL_MATCHES = [];
+    let ALL_CHARACTERS = [];
+
+
+    // Portrait Mapping to match your ACTUAL filenames
+    const portraits = {
+    'Amazon': 'Amazon.webp',
+    'Assassin': 'Assassin.webp',
+    'Necromancer': 'Necromancer.webp',
+    'Barbarian': 'Barbarian.webp',
+    'Paladin': 'Paladin.webp',
+    'Sorceress': 'Sorceress.webp',
+    'Druid': 'Druid.webp'
+};
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.getElementById('main-nav').style.display = (pageId === 'profile') ? 'none' : 'block';
+        if (pageId === 'timeline') loadTimeline();
+    }
+
+async function updateLadder() {
+  try {
+const response = await fetch(scriptURL);
+const data = await response.json();
+
+
+
+
+    // ✅ These come from your Apps Script "combinedData"
+    const matches = data.results;        // [{Winner:"", Loser:""}, ...]
+    const characters = data.characters;  // [{HeroName:"", Class:"", PD2Link:""}, ...]
+
+    ALL_MATCHES = matches || [];
+    ALL_CHARACTERS = characters || []; 
+
+    // Build lookup: HeroName -> {Class, PD2Link}
+    const heroMap = {};
+    characters.forEach(h => {
+      const name = (h.HeroName || "").trim();
+      if (!name) return;
+      heroMap[name] = h;
+    });
+
+    // Count wins/losses
+    const stats = {};
+    matches.forEach(m => {
+      const win = (m.Winner || "").trim();
+      const lose = (m.Loser || "").trim();
+      if (!win || !lose) return;
+
+      stats[win] = stats[win] || { wins: 0, losses: 0 };
+      stats[lose] = stats[lose] || { wins: 0, losses: 0 };
+
+      stats[win].wins++;
+      stats[lose].losses++;
+    });
+
+    // Build ladder with class + link pulled from Characters tab
+    const ladderArray = Object.keys(stats).map(name => {
+      const hero = heroMap[name] || {};
+      return {
+        name,
+        wins: stats[name].wins,
+        losses: stats[name].losses,
+        class: hero.Class || "Unknown",
+        link: hero.PD2Link || "#"
+      };
+    });
+
+    ladderArray.sort((a, b) => b.wins - a.wins);
+
+    renderLadder(ladderArray);
+  } catch (err) {
+    console.error("Ladder fetch/processing failed:", err);
+  }
+}
+
+
+function renderLadder(players) {
+  const table = document.querySelector('.d2-table');
+
+  // Header row (first column is for portraits)
+  table.innerHTML = '<tr><th></th><th>Rank</th><th>Hero Name</th><th>Class</th><th>W/L</th></tr>';
+
+  players.forEach((player, index) => {
+    // Use your portraits mapping (fallback to default.webp)
+    const portraitFile = portraits[player.class] || 'default.webp';
+
+    table.innerHTML += `<tr>
+      <td><img src="${portraitFile}" class="mini-portrait"></td>
+      <td>${index + 1}</td>
+
+      <td class="hero-link"
+          onclick="openProfile('${player.name}', '${player.class}', '${player.wins}-${player.losses}', '${player.link}')">
+          ${player.name}
+      </td>
+
+      <td>${player.class}</td>
+      <td style="color:#43a047;">${player.wins} - ${player.losses}</td>
+    </tr>`;
+  });
+}
+
+
+    // Load Timeline from Google Sheets
+    async function loadTimeline() {
+        const container = document.getElementById('timeline-list');
+        try {
+            const res = await fetch(scriptURL + "?action=getTimeline");
+            const events = await res.json();
+            container.innerHTML = '';
+            events.reverse().forEach(ev => {
+                container.innerHTML += `<div class="timeline-event"><strong>${ev.Date}</strong><h3>${ev.Event}</h3><p>${ev.Details}</p></div>`;
+            });
+        } catch (e) { container.innerHTML = "No events found."; }
+    }
+
+    function addEventPrompt() {
+        const pw = prompt("Password:");
+        if (pw !== "Horadric") return;
+        const date = prompt("Date:");
+        const name = prompt("Event Name:");
+        const desc = prompt("Details:");
+        fetch(scriptURL, { method: 'POST', body: JSON.stringify({ action: 'addEvent', date: date, event: name, details: desc }) })
+        .then(() => { alert("Posted!"); loadTimeline(); });
+    }
+
+    function openProfile(name, className, record, link) {
+
+  // Try to get updated class + link from Characters sheet
+  const hero = ALL_CHARACTERS.find(h => (h.HeroName || "").trim() === name) || {};
+
+  const finalClass = hero.Class || className || "Unknown";
+  const finalLink  = hero.PD2Link || link || "#";
+
+  // Get matches involving this hero (newest first)
+  const myMatches = ALL_MATCHES
+    .filter(m => m.Winner === name || m.Loser === name)
+    .slice()
+    .reverse();
+
+  // Count wins/losses from match data
+  let wins = 0;
+  let losses = 0;
+
+  myMatches.forEach(m => {
+    if (m.Winner === name) wins++;
+    else losses++;
+  });
+
+  const total = wins + losses;
+  const winPct = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+  // Fill profile header
+  document.getElementById('prof-name').innerText = name;
+  document.getElementById('prof-class').innerText = finalClass;
+  document.getElementById('prof-record').innerText =
+    `Record: ${wins}-${losses} (${winPct}%)`;
+
+  document.querySelector('.pd2-link').href = finalLink;
+  document.getElementById('class-portrait').src =
+    portraits[finalClass] || 'default.webp';
+
+  // Build match history
+  const historyDiv = document.querySelector('.history-log');
+
+  if (myMatches.length === 0) {
+    historyDiv.innerHTML = "<p>No matches recorded yet.</p>";
+  } else {
+    historyDiv.innerHTML = myMatches.map(m => {
+      const isWin = m.Winner === name;
+      const opponent = isWin ? m.Loser : m.Winner;
+      const color = isWin ? "#43a047" : "#af1111";
+
+      return `
+        <div style="padding:10px; border-bottom:1px solid #222;">
+          <div style="font-weight:bold; color:${color};">
+            ${isWin ? "WIN" : "LOSS"} vs ${opponent}
+          </div>
+          <div style="color:#888; font-size:0.9em;">
+            ${m.Timestamp || ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  showPage('profile');
+}
+
+
+    function checkAdminPassword() {
+        if (prompt("Secret Word:") === "Horadric") showPage('report-match');
+    }
+
+// 1. Submit Match Results
+document.getElementById('matchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = {
+        winner: formData.get('winner'),
+        loser: formData.get('loser')
+    };
+
+    fetch(scriptURL, {
+        method: 'POST',
+        body: JSON.stringify(data)
+    })
+    .then(() => {
+        alert("The record has been etched in history!");
+        updateLadder(); 
+        showPage('league');
+        this.reset();
+    })
+    .catch(err => alert("A dark force interfered. Check your connection."));
+});
+
+// 2. Register New Heroes
+document.getElementById('heroForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = {
+        action: 'registerHero', // Optional: requires a small addition to your script to handle this action
+        HeroName: formData.get('HeroName'),
+        Class: formData.get('Class'),
+        PD2Link: formData.get('PD2Link')
+    };
+
+    fetch(scriptURL, {
+        method: 'POST',
+        body: JSON.stringify(data)
+    })
+    .then(() => {
+        alert("Hero registered in the archives!");
+        updateLadder();
+        showPage('league');
+        this.reset();
+    });
+});
+
+    window.onload = updateLadder;
+</script>
+</div>
+</body>
+</html>
